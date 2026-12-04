@@ -32,6 +32,7 @@ from erpnext.manufacturing.doctype.work_order.work_order import get_item_details
 from erpnext.setup.doctype.brand.brand import get_brand_defaults
 from erpnext.setup.doctype.item_group.item_group import get_item_group_defaults
 from erpnext.stock.doctype.item.item import get_item_defaults
+from erpnext.stock.doctype.item_alternative.item_alternative import get_substitutes
 from erpnext.stock.doctype.price_list.price_list import is_price_list_enabled
 from erpnext.stock.get_item_details import get_default_supplier, get_price_list_rate_for
 from erpnext.stock.stock_balance import get_indented_qty, update_bin_qty
@@ -61,6 +62,7 @@ class MaterialRequest(BuyingController):
 		items: DF.Table[MaterialRequestItem]
 		job_card: DF.Link | None
 		letter_head: DF.Link | None
+		ly_do_doi_vat_tu: DF.SmallText | None
 		material_request_type: DF.Literal[
 			"Purchase",
 			"Material Transfer",
@@ -72,6 +74,7 @@ class MaterialRequest(BuyingController):
 		naming_series: DF.Literal["MAT-MR-.YYYY.-"]
 		per_ordered: DF.Percent
 		per_received: DF.Percent
+		project: DF.Link | None
 		scan_barcode: DF.Data | None
 		schedule_date: DF.Date | None
 		select_print_heading: DF.Link | None
@@ -187,6 +190,8 @@ class MaterialRequest(BuyingController):
 		self.validate_with_previous_doc()
 		self.validate_uom_is_integer("uom", "qty")
 		self.validate_material_request_type()
+		self.set_project_in_items()
+		self.validate_substitution_reason()
 
 		if not self.status:
 			self.status = "Draft"
@@ -303,6 +308,29 @@ class MaterialRequest(BuyingController):
 
 		if self.material_request_type != "Customer Provided":
 			self.customer = None
+
+	def set_project_in_items(self):
+		"""Copy header project onto item rows that do not have one yet."""
+		if not self.project:
+			# lift a common item project onto the header when header is empty
+			projects = {d.project for d in self.get("items") if d.get("project")}
+			if len(projects) == 1:
+				self.project = projects.pop()
+			return
+
+		for d in self.get("items"):
+			if not d.get("project"):
+				d.project = self.project
+
+	def validate_substitution_reason(self):
+		"""Amended requests (cancelled to swap materials) must say why; mandatory_depends_on is client-only."""
+		if self.amended_from and not (self.ly_do_doi_vat_tu or "").strip():
+			frappe.throw(
+				_("Please enter {0} when amending a cancelled Material Request").format(
+					frappe.bold(_("Lý do đổi vật tư"))
+				),
+				title=_("Missing Reason"),
+			)
 
 	def set_title(self):
 		"""Set title as comma separated list of items"""
@@ -608,17 +636,31 @@ def make_purchase_order(source_name, target_doc=None, args=None):
 	)
 
 	requested_qty = args.get("requested_qty") or {}
+	# item bought per Material Request row when changed in the "Select Supplier for Items" dialog;
+	# otherwise the row is bought as requested and ma_bi_thay_the is copied from the request
+	substitutes = args.get("substitutes") or {}
 
 	def postprocess(source, target_doc):
 		target_doc.is_subcontracted = is_subcontracted
 		if args.get("supplier"):
 			target_doc.supplier = args.get("supplier")
+		if not target_doc.project:
+			target_doc.project = source.get("project") or next(
+				(d.get("project") for d in source.get("items") or [] if d.get("project")),
+				None,
+			)
 		set_missing_values(source, target_doc)
 
 	def update_requested_item(obj, target, source_parent):
 		if obj.name in requested_qty:
 			obj = get_source_item_for_qty(obj, requested_qty[obj.name])
 		update_item(obj, target, source_parent)
+		if not target.get("project"):
+			target.project = obj.get("project") or source_parent.get("project")
+		target.ma_hang_thay_the = None
+		substitute = substitutes.get(obj.name)
+		if substitute and substitute != obj.item_code and not is_subcontracted:
+			set_substitute_item(target, obj, substitute)
 
 	def select_item(d):
 		filtered_items = args.get("filtered_children", [])
@@ -635,6 +677,7 @@ def make_purchase_order(source_name, target_doc=None, args=None):
 			["sales_order", "sales_order"],
 			["sales_order_item", "sales_order_item"],
 			["wip_composite_asset", "wip_composite_asset"],
+			["project", "project"],
 		]
 
 		if is_subcontracted:
@@ -671,6 +714,28 @@ def make_purchase_order(source_name, target_doc=None, args=None):
 	return doclist
 
 
+def set_substitute_item(target, source, substitute):
+	"""Buy `substitute` on the Purchase Order row instead of the requested item, keeping the link to the request."""
+	item = frappe.db.get_value(
+		"Item", substitute, ["item_name", "description", "item_group", "stock_uom"], as_dict=True
+	)
+	if not item:
+		frappe.throw(_("Item {0} not found").format(frappe.bold(substitute)))
+	# ordered qty flows back to the request row in its stock UOM
+	if item.stock_uom != source.stock_uom:
+		frappe.throw(
+			_("Substitute {0} must use the same stock UOM as {1} ({2})").format(
+				frappe.bold(substitute), frappe.bold(source.item_code), source.stock_uom
+			)
+		)
+
+	target.item_code = substitute
+	target.item_name = item.item_name
+	target.description = item.description
+	target.item_group = item.item_group
+	target.ma_bi_thay_the = source.item_code
+
+
 def get_default_supplier_for_item(item_code: str, company: str) -> str | None:
 	return get_default_supplier(
 		frappe._dict(),
@@ -682,7 +747,7 @@ def get_default_supplier_for_item(item_code: str, company: str) -> str | None:
 
 @frappe.whitelist()
 def get_item_default_suppliers(source_name: str, filtered_children: str | list | None = None) -> list[dict]:
-	"""Pending items of the Material Request with their default supplier."""
+	"""Pending items of the Material Request with their supplier (row or item default)."""
 	filtered_children = frappe.parse_json(filtered_children) if filtered_children else []
 
 	material_request = frappe.get_doc("Material Request", source_name)
@@ -697,14 +762,20 @@ def get_item_default_suppliers(source_name: str, filtered_children: str | list |
 		if ordered_qty >= flt(item.stock_qty):
 			continue
 
+		# shown exactly as on the request; changing item_code in the dialog buys a substitute
 		items.append(
 			{
 				"material_request_item": item.name,
+				"original_item_code": item.item_code,
+				"original_item_name": item.item_name,
+				"request_ma_bi_thay_the": item.get("ma_bi_thay_the"),
 				"item_code": item.item_code,
 				"item_name": item.item_name,
+				"ma_bi_thay_the": item.get("ma_bi_thay_the"),
 				"pending_qty": (flt(item.stock_qty) - ordered_qty) / (flt(item.conversion_factor) or 1),
 				"uom": item.uom,
-				"supplier": get_default_supplier_for_item(item.item_code, material_request.company),
+				"supplier": item.get("supplier")
+				or get_default_supplier_for_item(item.item_code, material_request.company),
 			}
 		)
 
@@ -712,7 +783,9 @@ def get_item_default_suppliers(source_name: str, filtered_children: str | list |
 
 
 @frappe.whitelist(methods=["POST"])
-def make_purchase_orders_by_supplier(source_name: str, item_suppliers: str | list) -> list[str]:
+def make_purchase_orders_by_supplier(
+	source_name: str, item_suppliers: str | list, allow_any_substitute: int | str = 0
+) -> list[str]:
 	"""Create one draft Purchase Order per supplier for the given Material Request items."""
 	item_suppliers = frappe.parse_json(item_suppliers)
 	if not item_suppliers:
@@ -723,11 +796,12 @@ def make_purchase_orders_by_supplier(source_name: str, item_suppliers: str | lis
 	}
 
 	items_by_supplier = {}
+	substitutes = {}
 	requested_items = set()
 	for row in item_suppliers:
 		row = frappe._dict(row)
 		pending = pending_items.get(row.material_request_item) or frappe._dict()
-		item_link = get_link_to_form("Item", row.item_code)
+		item_link = get_link_to_form("Item", row.item_code or pending.original_item_code)
 
 		if row.material_request_item in requested_items:
 			frappe.throw(_("Item {0} cannot be ordered more than once").format(item_link))
@@ -745,6 +819,22 @@ def make_purchase_orders_by_supplier(source_name: str, item_suppliers: str | lis
 				)
 			)
 
+		# row.item_code is what will be bought; anything other than the requested item is a substitute.
+		# "Chọn mã hàng thay thế bất kỳ" in the dialog lifts the Item Alternative restriction.
+		original = pending.original_item_code
+		if row.item_code and row.item_code != original:
+			# the dialog checkbox or the row's "Hiện toàn bộ danh sách mặt hàng" lifts the restriction
+			allow_any = cint(allow_any_substitute) or cint(row.show_all_items)
+			if not allow_any and row.item_code not in get_substitutes(original):
+				frappe.throw(
+					_("{0} is not a substitute of Item {1}").format(
+						item_link, get_link_to_form("Item", original)
+					)
+				)
+			substitutes[row.material_request_item] = row.item_code
+		else:
+			substitutes[row.material_request_item] = None
+
 		items_by_supplier.setdefault(row.supplier, {})[row.material_request_item] = flt(row.qty)
 
 	purchase_orders = []
@@ -756,6 +846,7 @@ def make_purchase_orders_by_supplier(source_name: str, item_suppliers: str | lis
 				"supplier": supplier,
 				"filtered_children": list(requested_qty),
 				"requested_qty": requested_qty,
+				"substitutes": substitutes,
 			},
 		)
 		for item in purchase_order.items:

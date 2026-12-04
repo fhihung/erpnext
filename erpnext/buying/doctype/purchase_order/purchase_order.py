@@ -244,9 +244,11 @@ class PurchaseOrder(BuyingController):
 		)
 
 	def validate_with_previous_doc(self):
-		mri_compare_fields = [["project", "="], ["item_code", "="]]
-		if self.is_subcontracted:
-			mri_compare_fields = [["project", "="]]
+		# item_code is matched in validate_substituted_items: a row may buy a substitute
+		# (item_code) for the requested item (ma_bi_thay_the)
+		mri_compare_fields = [["project", "="]]
+		if not self.is_subcontracted:
+			self.validate_substituted_items()
 
 		super().validate_with_previous_doc(
 			{
@@ -280,6 +282,23 @@ class PurchaseOrder(BuyingController):
 		if cint(frappe.db.get_single_value("Buying Settings", "maintain_same_rate")):
 			self.validate_rate_with_reference_doc(
 				[["Supplier Quotation", "supplier_quotation", "supplier_quotation_item"]]
+			)
+
+	def validate_substituted_items(self):
+		"""The row's item must be the requested one (its ma_bi_thay_the then comes from the request),
+		or a substitute bought for it, in which case ma_bi_thay_the is the requested item."""
+		for d in self.get("items"):
+			if not d.material_request_item:
+				continue
+
+			requested = frappe.db.get_value("Material Request Item", d.material_request_item, "item_code")
+			if d.item_code == requested or d.get("ma_bi_thay_the") == requested:
+				continue
+
+			frappe.throw(
+				_("Row #{0}: Item {1} does not match Item {2} of Material Request {3}").format(
+					d.idx, frappe.bold(d.item_code), frappe.bold(requested), frappe.bold(d.material_request)
+				)
 			)
 
 	def validate_supplier(self):

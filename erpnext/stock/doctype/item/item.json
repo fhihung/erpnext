@@ -33,6 +33,8 @@
   "column_break_kpmi",
   "is_purchase_item",
   "is_customer_provided_item",
+  "section_break_hang_thay_the",
+  "hang_thay_the",
   "section_break_gjns",
   "standard_rate",
   "column_break_ixrh",
@@ -1032,6 +1034,19 @@
    "label": "Inventory Valuation"
   },
   {
+   "fieldname": "section_break_hang_thay_the",
+   "fieldtype": "Section Break",
+   "label": "Hàng có thể thay thế"
+  },
+  {
+   "description": "Thay thế hai chiều: mã ở đây cũng tự hiện mã này trong bảng của nó. Đồng bộ với Item Alternative (YCVT, Đơn mua, sản xuất).",
+   "fieldname": "hang_thay_the",
+   "fieldtype": "Table",
+   "label": "Hàng có thể thay thế",
+   "no_copy": 1,
+   "options": "Item Substitute"
+  },
+  {
    "fieldname": "section_break_gjns",
    "fieldtype": "Section Break"
   },
@@ -1118,7 +1133,7 @@
  "image_field": "image",
  "links": [],
  "make_attachments_public": 1,
- "modified": "2026-09-16 12:00:00.000000",
+ "modified": "2026-11-19 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Item",

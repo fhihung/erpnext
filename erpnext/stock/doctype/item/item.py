@@ -67,6 +67,7 @@ class Item(Document):
 		from erpnext.stock.doctype.item_customer_detail.item_customer_detail import ItemCustomerDetail
 		from erpnext.stock.doctype.item_default.item_default import ItemDefault
 		from erpnext.stock.doctype.item_reorder.item_reorder import ItemReorder
+		from erpnext.stock.doctype.item_substitute.item_substitute import ItemSubstitute
 		from erpnext.stock.doctype.item_supplier.item_supplier import ItemSupplier
 		from erpnext.stock.doctype.item_tax.item_tax import ItemTax
 		from erpnext.stock.doctype.item_variant_attribute.item_variant_attribute import ItemVariantAttribute
@@ -99,6 +100,7 @@ class Item(Document):
 		enable_deferred_revenue: DF.Check
 		end_of_life: DF.Date | None
 		grant_commission: DF.Check
+		hang_thay_the: DF.Table[ItemSubstitute]
 		has_batch_no: DF.Check
 		has_expiry_date: DF.Check
 		has_serial_no: DF.Check

@@ -5,6 +5,54 @@
 frappe.provide("erpnext.accounts.dimensions");
 erpnext.buying.setup_buying_controller();
 
+// Link dropdown entry that toggles a row between "substitutes only" and "all items". The row carries the mode:
+// - `show_all_items` (default: substitutes) on Material Request Item "Mã bị thay thế" and on fields whose df
+//   sets `show_all_link_option` (Item Code in the PO dialog);
+// - `substitutes_only` (default: all items) on Material Request Item "Item Code"; `substitute_base_item`
+//   remembers whose substitutes to list, since choosing the entry clears the field.
+if (!frappe.ui.form.ControlLink.__substitute_toggle_v2) {
+	const previous_link_options = frappe.ui.form.ControlLink.link_options;
+	const ALL = __("Hiện toàn bộ danh sách mặt hàng");
+	const SUBSTITUTES = __("Chỉ hiện hàng thay thế");
+
+	const get_toggle = (df) => {
+		const on_request = df.parent === "Material Request Item";
+		if (on_request && df.fieldname === "item_code") return { flag: "substitutes_only", on: ALL, off: SUBSTITUTES };
+		if (df.show_all_link_option || (on_request && df.fieldname === "ma_bi_thay_the"))
+			return { flag: "show_all_items", on: SUBSTITUTES, off: ALL };
+	};
+
+	frappe.ui.form.ControlLink.link_options = function (link) {
+		const options = (previous_link_options && previous_link_options(link)) || [];
+		const toggle = get_toggle(link.df);
+		const row = link.doc;
+		if (!toggle || !row) return options;
+
+		const is_on = cint(row[toggle.flag]);
+		// "substitutes of what?" needs an item on the row
+		if (toggle.flag === "substitutes_only" && !is_on && !row.item_code) return options;
+
+		const label = is_on ? toggle.on : toggle.off;
+		return options.concat({
+			html: `<span class="link-option">${frappe.utils.icon("list", "sm", "", "margin-right: 5px;")} ${label}</span>`,
+			label: label,
+			value: "substitute_toggle__link_option",
+			action: function () {
+				// runs before the field is cleared: remember the item whose substitutes to show
+				if (toggle.flag === "substitutes_only" && !is_on) {
+					row.substitute_base_item = row.item_code;
+				}
+				row[toggle.flag] = is_on ? 0 : 1;
+				setTimeout(() => {
+					this.$input.focus();
+					this.$input.val("").trigger("input");
+				}, 100);
+			},
+		});
+	};
+	frappe.ui.form.ControlLink.__substitute_toggle_v2 = true;
+}
+
 frappe.ui.form.on("Material Request", {
 	setup: function (frm) {
 		frm.custom_make_buttons = {
@@ -22,10 +70,41 @@ frappe.ui.form.on("Material Request", {
 			return doc.stock_qty <= doc.ordered_qty ? "green" : "orange";
 		});
 
-		frm.set_query("item_code", "items", function () {
+		frm.set_query("item_code", "items", function (doc, cdt, cdn) {
+			const row = locals[cdt][cdn];
+			// "Chỉ hiện hàng thay thế": the remembered item + its substitutes (Item Alternative)
+			if (row.substitutes_only && row.substitute_base_item) {
+				return {
+					query: "erpnext.stock.doctype.item_alternative.item_alternative.get_alternative_items",
+					filters: { item_code: row.substitute_base_item, include_item: 1 },
+				};
+			}
 			return {
 				query: "erpnext.controllers.queries.item_query",
 			};
+		});
+
+		frm.set_query("supplier", "items", function () {
+			return {
+				filters: {
+					disabled: 0,
+					prevent_pos: 0,
+				},
+			};
+		});
+
+		// the item this row replaces: items linked to it in Item Alternative (two-way), or all purchasable items
+		frm.set_query("ma_bi_thay_the", "items", function (doc, cdt, cdn) {
+			const row = locals[cdt][cdn];
+			return row.show_all_items
+				? {
+						query: "erpnext.controllers.queries.item_query",
+						filters: { is_purchase_item: 1, name: ["!=", row.item_code] },
+				  }
+				: {
+						query: "erpnext.stock.doctype.item_alternative.item_alternative.get_alternative_items",
+						filters: { item_code: row.item_code },
+				  };
 		});
 
 		frm.set_query("from_warehouse", "items", function (doc) {
@@ -62,6 +141,15 @@ frappe.ui.form.on("Material Request", {
 				frappe.model.set_value(d.doctype, d.name, "schedule_date", frm.doc.schedule_date);
 			});
 		}
+	},
+
+	project(frm) {
+		if (!frm.doc.project) return;
+		(frm.doc.items || []).forEach((d) => {
+			if (!d.project) {
+				frappe.model.set_value(d.doctype, d.name, "project", frm.doc.project);
+			}
+		});
 	},
 
 	onload: function (frm) {
@@ -137,6 +225,11 @@ frappe.ui.form.on("Material Request", {
 
 	refresh: function (frm) {
 		frm.events.make_custom_buttons(frm);
+		if (frm.is_new() && frm.doc.amended_from && !frm.doc.__substitution_reason_reset) {
+			// amend copies no_copy fields; each revision needs its own reason
+			frm.doc.__substitution_reason_reset = 1;
+			frm.set_value("ly_do_doi_vat_tu", "");
+		}
 		frm.toggle_reqd("customer", frm.doc.material_request_type == "Customer Provided");
 		erpnext.buying.prevent_past_schedule_dates(frm);
 		frm.trigger("set_warehouse_label");
@@ -336,6 +429,7 @@ frappe.ui.form.on("Material Request", {
 					"uom",
 					"conversion_factor",
 					"stock_qty",
+					"supplier",
 				];
 
 				if (overwrite_warehouse) {
@@ -482,6 +576,12 @@ frappe.ui.form.on("Material Request", {
 					},
 				},
 				{ fieldtype: "Column Break" },
+				{
+					fieldname: "any_substitute",
+					fieldtype: "Check",
+					label: __("Chọn mã hàng thay thế bất kỳ"),
+					description: __("Item Code chọn được mọi mã mua được, không giới hạn theo danh sách hàng thay thế"),
+				},
 				{ fieldtype: "Section Break" },
 				{
 					fieldname: "items",
@@ -500,18 +600,58 @@ frappe.ui.form.on("Material Request", {
 							hidden: 1,
 						},
 						{
+							fieldtype: "Data",
+							fieldname: "original_item_code",
+							hidden: 1,
+						},
+						{
+							// the item actually bought and received into stock
 							fieldtype: "Link",
 							fieldname: "item_code",
 							options: "Item",
 							label: __("Item Code"),
-							read_only: 1,
+							description: __("Để trống = mua đúng mã trên YCVT"),
 							in_list_view: 1,
-							columns: 3,
+							columns: 2,
+							show_all_link_option: 1,
+							// requested item + its substitutes (Item Alternative), or any purchasable item
+							get_query: (row) =>
+								dialog.get_value("any_substitute") || (row && row.show_all_items)
+									? { query: "erpnext.controllers.queries.item_query", filters: { is_purchase_item: 1 } }
+									: {
+											query: "erpnext.stock.doctype.item_alternative.item_alternative.get_alternative_items",
+											filters: { item_code: row && row.original_item_code, include_item: 1 },
+									  },
+							onchange: function () {
+								const row = this.doc;
+								// a different item replaces the requested one; otherwise keep the request's own value
+								const substituted = row.item_code && row.item_code !== row.original_item_code;
+								row.ma_bi_thay_the = substituted ? row.original_item_code : row.request_ma_bi_thay_the || "";
+								if (!row.item_code) {
+									// empty buys the requested item
+									row.item_name = row.original_item_name;
+									dialog.fields_dict.items.grid.refresh();
+									return;
+								}
+								frappe.db.get_value("Item", row.item_code, "item_name").then((r) => {
+									row.item_name = r.message && r.message.item_name;
+									dialog.fields_dict.items.grid.refresh();
+								});
+							},
 						},
 						{
 							fieldtype: "Data",
 							fieldname: "item_name",
 							label: __("Item Name"),
+							read_only: 1,
+							in_list_view: 1,
+							columns: 2,
+						},
+						{
+							fieldtype: "Link",
+							fieldname: "ma_bi_thay_the",
+							options: "Item",
+							label: __("Mã bị thay thế"),
 							read_only: 1,
 							in_list_view: 1,
 							columns: 2,
@@ -546,7 +686,7 @@ frappe.ui.form.on("Material Request", {
 							get_query: supplier_query,
 							reqd: 1,
 							in_list_view: 1,
-							columns: 3,
+							columns: 2,
 						},
 					],
 				},
@@ -588,7 +728,11 @@ frappe.ui.form.on("Material Request", {
 
 				frappe.call({
 					method: "erpnext.stock.doctype.material_request.material_request.make_purchase_orders_by_supplier",
-					args: { source_name: frm.doc.name, item_suppliers: item_suppliers },
+					args: {
+						source_name: frm.doc.name,
+						item_suppliers: item_suppliers,
+						allow_any_substitute: values.any_substitute ? 1 : 0,
+					},
 					freeze: true,
 					callback: function (r) {
 						if (r.exc) return;
@@ -715,6 +859,19 @@ frappe.ui.form.on("Material Request", {
 
 		refresh_field("items");
 	},
+
+	before_workflow_action(frm) {
+		// workflow.js clears selected_workflow_action before after_workflow_action fires
+		frm.__revise_docname = frm.selected_workflow_action === "Sửa YCVT" ? frm.doc.name : null;
+	},
+
+	after_workflow_action(frm) {
+		// "Sửa YCVT" cancels the approved request; open its amendment for editing
+		if (frm.__revise_docname === frm.doc.name && frm.doc.docstatus === 2) {
+			frm.__revise_docname = null;
+			frm.amend_doc();
+		}
+	},
 });
 
 frappe.ui.form.on("Material Request Item", {
@@ -820,6 +977,10 @@ erpnext.buying.MaterialRequestController = class MaterialRequestController exten
 			refresh_field("schedule_date", cdn, "items");
 		} else {
 			this.frm.script_manager.copy_from_first_row("items", row, ["schedule_date"]);
+		}
+		if (doc.project && !row.project) {
+			row.project = doc.project;
+			refresh_field("project", cdn, "items");
 		}
 	}
 

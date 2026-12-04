@@ -1523,6 +1523,15 @@ class TestMaterialRequest(ERPNextTestSuite):
 		self.assertFalse(items[1]["supplier"])
 		self.assertEqual(items[0]["pending_qty"], 10)
 
+	def test_get_item_default_suppliers_prefers_mr_item_supplier(self):
+		from erpnext.stock.doctype.material_request.material_request import get_item_default_suppliers
+
+		item_code = create_item_with_default_supplier("_Test MR Item Override Supplier", "_Test Supplier")
+		mr = make_material_request_for_items([item_code], suppliers=["_Test Supplier 1"])
+		items = get_item_default_suppliers(mr.name)
+
+		self.assertEqual(items[0]["supplier"], "_Test Supplier 1")
+
 	def test_make_purchase_order_sets_supplier(self):
 		mr = make_material_request_for_items(["_Test Item"])
 		po = make_purchase_order(mr.name, args={"supplier": "_Test Supplier"})
@@ -1631,16 +1640,17 @@ def make_material_request_for_items(item_codes, **args):
 	mr.material_request_type = args.material_request_type or "Purchase"
 	mr.company = args.company or "_Test Company"
 	mr.schedule_date = today()
-	for item_code in item_codes:
-		mr.append(
-			"items",
-			{
-				"item_code": item_code,
-				"qty": args.qty or 10,
-				"schedule_date": today(),
-				"warehouse": args.warehouse or "_Test Warehouse - _TC",
-			},
-		)
+	suppliers = args.suppliers or []
+	for index, item_code in enumerate(item_codes):
+		row = {
+			"item_code": item_code,
+			"qty": args.qty or 10,
+			"schedule_date": today(),
+			"warehouse": args.warehouse or "_Test Warehouse - _TC",
+		}
+		if index < len(suppliers):
+			row["supplier"] = suppliers[index]
+		mr.append("items", row)
 
 	mr.insert()
 	mr.submit()

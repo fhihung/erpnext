@@ -12,6 +12,7 @@
   "item_name",
   "col_break1",
   "schedule_date",
+  "supplier",
   "section_break_4",
   "description",
   "column_break_12",
@@ -100,6 +101,15 @@
    "print_width": "100px",
    "search_index": 1,
    "width": "100px"
+  },
+  {
+   "columns": 2,
+   "depends_on": "eval:parent.material_request_type=='Purchase' || parent.material_request_type=='Subcontracting'",
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Supplier",
+   "options": "Supplier"
   },
   {
    "collapsible": 1,

@@ -47,7 +47,11 @@ code_only_modules = {
 
 develop_version = "15.x.x-develop"
 
-app_include_js = "erpnext.bundle.js"
+app_include_js = [
+	"erpnext.bundle.js",
+	# not bundled: served straight from public/js, no asset build needed
+	"/assets/erpnext/js/substitute_links.js",
+]
 app_include_css = "erpnext.bundle.css"
 web_include_css = "erpnext-web.bundle.css"
 email_css = "email_erpnext.bundle.css"
@@ -385,7 +389,10 @@ doc_events = {
 		"validate": "erpnext.accounts.doctype.accounting_period.accounting_period.validate_accounting_period_on_doc_save",
 	},
 	"Item": {
-		"on_update": "erpnext.stock.doctype.item.item_search.reindex_item",
+		"on_update": [
+			"erpnext.stock.doctype.item.item_search.reindex_item",
+			"erpnext.stock.doctype.item_alternative.item_alternative.sync_from_item",
+		],
 		"after_rename": "erpnext.stock.doctype.item.item_search.reindex_renamed_item",
 	},
 	"Stock Entry": {

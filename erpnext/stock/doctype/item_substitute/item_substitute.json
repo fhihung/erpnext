@@ -1,0 +1,53 @@
+{
+ "actions": [],
+ "creation": "2026-11-19 18:00:00.000000",
+ "description": "Interchangeable item shown on the Item form; kept in sync with Item Alternative (two-way).",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "alternative_item_code",
+  "alternative_item_name",
+  "ghi_chu"
+ ],
+ "fields": [
+  {
+   "columns": 4,
+   "fieldname": "alternative_item_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Mã hàng thay thế",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "columns": 4,
+   "fetch_from": "alternative_item_code.item_name",
+   "fieldname": "alternative_item_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Tên hàng thay thế",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "ghi_chu",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Ghi chú"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-11-19 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Stock",
+ "name": "Item Substitute",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
