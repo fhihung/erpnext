@@ -241,8 +241,20 @@ def item_query(
 		description_cond = "or tabItem.description LIKE %(txt)s"
 		searched_fields.append("description")
 
+	# DAICHU: several words match each word anywhere, in any order ("gỗ keo 18" finds
+	# "Gỗ Keo ghép thanh dày 18 mm"); the whole-phrase LIKE below would miss it.
+	words = (txt or "").replace("%", " ").split()
+	word_params = {}
+	if len(words) > 1:
+		searchfields = " and ".join(
+			"({})".format(" or ".join(f"{field} like %(word_{i})s" for field in searched_fields))
+			for i in range(len(words))
+		)
+		word_params = {f"word_{i}": f"%{word}%" for i, word in enumerate(words)}
+
 	candidate_cond = ""
-	candidates = get_item_search_candidates(txt, searched_fields)
+	# the full-text index is matched on the whole phrase, so it cannot narrow a several-word search
+	candidates = get_item_search_candidates(txt, searched_fields) if not word_params else None
 	if candidates is not None:
 		if not candidates:
 			return [] if as_dict else ()
@@ -282,6 +294,7 @@ def item_query(
 			"start": start,
 			"page_len": page_len,
 			"candidates": tuple(candidates or ()),
+			**word_params,
 		},
 		as_dict=as_dict,
 	)
