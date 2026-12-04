@@ -50,6 +50,9 @@ from erpnext.stock.stock_balance import get_reserved_qty, update_bin_qty
 
 form_grid_templates = {"items": "templates/form_grid/item_grid.html"}
 
+# DAICHU: non-stock item that carries the whole order amount when "Bán theo giá trị" is ticked
+ORDER_VALUE_ITEM = "TP-GTDH"
+
 LINK_SEARCH_FIELDTYPES = {
 	"Autocomplete",
 	"Data",
@@ -74,17 +77,14 @@ class SalesOrder(SellingController):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from frappe.types import DF
-
 		from erpnext.accounts.doctype.item_wise_tax_detail.item_wise_tax_detail import ItemWiseTaxDetail
 		from erpnext.accounts.doctype.payment_schedule.payment_schedule import PaymentSchedule
 		from erpnext.accounts.doctype.pricing_rule_detail.pricing_rule_detail import PricingRuleDetail
-		from erpnext.accounts.doctype.sales_taxes_and_charges.sales_taxes_and_charges import (
-			SalesTaxesandCharges,
-		)
+		from erpnext.accounts.doctype.sales_taxes_and_charges.sales_taxes_and_charges import SalesTaxesandCharges
 		from erpnext.selling.doctype.sales_order_item.sales_order_item import SalesOrderItem
 		from erpnext.selling.doctype.sales_team.sales_team import SalesTeam
 		from erpnext.stock.doctype.packed_item.packed_item import PackedItem
+		from frappe.types import DF
 
 		additional_discount_percentage: DF.Float
 		address_display: DF.TextEditor | None
@@ -122,9 +122,7 @@ class SalesOrder(SellingController):
 		customer_group: DF.Link | None
 		customer_name: DF.Data | None
 		delivery_date: DF.Date | None
-		delivery_status: DF.Literal[
-			"Not Delivered", "Fully Delivered", "Partly Delivered", "Closed", "Not Applicable"
-		]
+		delivery_status: DF.Literal["Not Delivered", "Fully Delivered", "Partly Delivered", "Closed", "Not Applicable"]
 		disable_rounded_total: DF.Check
 		discount_amount: DF.Currency
 		dispatch_address: DF.TextEditor | None
@@ -147,7 +145,7 @@ class SalesOrder(SellingController):
 		loyalty_amount: DF.Currency
 		loyalty_points: DF.Int
 		named_place: DF.Data | None
-		naming_series: DF.Literal["SAL-ORD-.YYYY.-"]
+		naming_series: DF.Literal["L\u00d4-"]
 		net_total: DF.Currency
 		order_type: DF.Literal["", "Sales", "Maintenance", "Shopping Cart"]
 		other_charges_calculation: DF.TextEditor | None
@@ -178,18 +176,7 @@ class SalesOrder(SellingController):
 		shipping_address_name: DF.Link | None
 		shipping_rule: DF.Link | None
 		skip_delivery_note: DF.Check
-		status: DF.Literal[
-			"",
-			"Draft",
-			"On Hold",
-			"To Pay",
-			"To Deliver and Bill",
-			"To Bill",
-			"To Deliver",
-			"Completed",
-			"Cancelled",
-			"Closed",
-		]
+		status: DF.Literal["", "Draft", "On Hold", "To Pay", "To Deliver and Bill", "To Bill", "To Deliver", "Completed", "Cancelled", "Closed"]
 		tax_category: DF.Link | None
 		tax_id: DF.Data | None
 		taxes: DF.Table[SalesTaxesandCharges]
@@ -259,6 +246,7 @@ class SalesOrder(SellingController):
 		self.flags.allow_zero_qty = self.has_unit_price_items
 
 	def validate(self):
+		self.set_items_from_order_value()
 		super().validate()
 		self.validate_delivery_date()
 		self.validate_proj_cust()
@@ -421,6 +409,34 @@ class SalesOrder(SellingController):
 					frappe.msgprint(
 						_("Quotation {0} not of type {1}").format(d.prevdoc_docname, self.order_type)
 					)
+
+	def set_items_from_order_value(self):
+		"""DAICHU "Bán theo giá trị": the order is one amount excl. VAT (custom_gia_tri_don_hang).
+		Keep a single row of ORDER_VALUE_ITEM (qty 1, rate = that amount) so totals, taxes and
+		billing keep working while the Items table stays hidden on the form."""
+		if not self.get("custom_ban_theo_gia_tri"):
+			return
+
+		value = flt(self.get("custom_gia_tri_don_hang"))
+		items = self.get("items") or []
+		is_value_row = len(items) == 1 and items[0].item_code == ORDER_VALUE_ITEM
+		if value <= 0:
+			if any(d.item_code for d in items) and not is_value_row:
+				# the check defaults to on; an order mapped with real items (Quotation, API) sells by item
+				self.custom_ban_theo_gia_tri = 0
+				return
+			frappe.throw(_("Order Value (excl. VAT) must be greater than zero."))
+
+		if not is_value_row:
+			self.set("items", [])
+			self.append("items", {"item_code": ORDER_VALUE_ITEM})
+
+		row = self.items[0]
+		row.qty = 1
+		row.price_list_rate = row.rate = value
+		row.discount_percentage = row.discount_amount = row.margin_rate_or_amount = 0
+		row.delivery_date = row.delivery_date or self.delivery_date
+		self.ignore_pricing_rule = 1
 
 	def validate_delivery_date(self):
 		if self.order_type == "Sales" and not self.skip_delivery_note:
@@ -1081,6 +1097,16 @@ def make_material_request(source_name, target_doc=None):
 		if source.tc_name and frappe.db.get_value("Terms and Conditions", source.tc_name, "buying") != 1:
 			target.tc_name = None
 			target.terms = None
+		if source.project:
+			target.project = source.project
+		# DAICHU: carry the order's Lô / Sales Order / delivery date to the YCVT header (site custom fields)
+		for fieldname, value in (
+			("custom_project", source.project),
+			("custom_sales_order", source.name),
+			("schedule_date", source.delivery_date),
+		):
+			if value and target.meta.has_field(fieldname) and not target.get(fieldname):
+				target.set(fieldname, value)
 
 	def get_remaining_qty(so_item):
 		return flt(
@@ -1159,9 +1185,8 @@ def make_material_request(source_name, target_doc=None):
 					"delivery_date": "schedule_date",
 					"bom_no": "bom_no",
 				},
-				"condition": lambda item: not frappe.db.exists(
-					"Product Bundle", {"name": item.item_code, "disabled": 0}
-				)
+				"condition": lambda item: item.item_code != ORDER_VALUE_ITEM  # DAICHU: amount row, not material
+				and not frappe.db.exists("Product Bundle", {"name": item.item_code, "disabled": 0})
 				and get_remaining_qty(item) > 0,
 				"postprocess": update_item,
 			},
@@ -1170,6 +1195,13 @@ def make_material_request(source_name, target_doc=None):
 		postprocess,
 	)
 	if doc and doc.items:
+		return doc
+	elif (
+		doc
+		and frappe.get_meta("Sales Order").has_field("custom_ban_theo_gia_tri")
+		and frappe.db.get_value("Sales Order", source_name, "custom_ban_theo_gia_tri")
+	):
+		# DAICHU "Bán theo giá trị": no material rows on the order, the YCVT items are entered by hand
 		return doc
 	else:
 		frappe.throw(_("Material Request already created for the ordered quantity"))

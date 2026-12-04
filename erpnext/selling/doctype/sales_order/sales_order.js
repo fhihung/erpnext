@@ -1873,3 +1873,182 @@ function prevent_past_delivery_dates(frm) {
 		});
 	}
 }
+
+// DAICHU: an empty Delivery Date is filled from the Contract (Fulfilment Deadline, else End Date), else the
+// Project (Expected End Date). A date before the order date is skipped, since the order could not be saved.
+async function daichu_fill_delivery_date(frm) {
+	if (frm.doc.docstatus !== 0 || frm.doc.delivery_date) return;
+	let date = null;
+	if (frm.doc.custom_hop_dong) {
+		const { message: c } = await frappe.db.get_value("Contract", frm.doc.custom_hop_dong, [
+			"fulfilment_deadline",
+			"end_date",
+		]);
+		date = c && (c.fulfilment_deadline || c.end_date);
+	}
+	if (!date && frm.doc.project) {
+		const { message: p } = await frappe.db.get_value("Project", frm.doc.project, "expected_end_date");
+		date = p && p.expected_end_date;
+	}
+	if (!date || frm.doc.delivery_date) return;
+	if (frm.doc.transaction_date && date < frm.doc.transaction_date) {
+		const message = __(
+			"Delivery date {0} from the Contract / Project is before the order date, so it was not filled.",
+			[frappe.datetime.str_to_user(date)]
+		);
+		frappe.show_alert({ message, indicator: "orange" });
+		return;
+	}
+	frm.set_value("delivery_date", date);
+}
+
+// DAICHU: picking a Contract (custom field custom_hop_dong) fills Customer and Project from it
+frappe.ui.form.on("Sales Order", {
+	setup(frm) {
+		// once a Customer is picked, only offer that customer's (non-cancelled) Contracts
+		frm.set_query("custom_hop_dong", () => {
+			const filters = { docstatus: ["<", 2] };
+			if (frm.doc.customer) Object.assign(filters, { party_type: "Customer", party_name: frm.doc.customer });
+			return { filters };
+		});
+	},
+	project(frm) {
+		daichu_fill_delivery_date(frm);
+	},
+	custom_hop_dong(frm) {
+		if (!frm.doc.custom_hop_dong || frm.doc.docstatus !== 0) return;
+		daichu_fill_delivery_date(frm);
+		frappe.db
+			.get_value("Contract", frm.doc.custom_hop_dong, ["party_type", "party_name", "project"])
+			.then(({ message: c }) => {
+				if (!c) return;
+				if (c.project && !frm.doc.project) frm.set_value("project", c.project);
+				if (c.party_type !== "Customer" || !c.party_name) return;
+				if (!frm.doc.customer) {
+					frm.set_value("customer", c.party_name);
+				} else if (frm.doc.customer !== c.party_name) {
+					frappe.msgprint(
+						__("Customer {0} differs from the Contract's customer {1}.", [
+							frm.doc.customer.bold(),
+							c.party_name.bold(),
+						])
+					);
+				}
+			});
+	},
+});
+
+// DAICHU "Bán theo giá trị": the order is one amount excl. VAT (custom_gia_tri_don_hang). The Items
+// table is hidden and holds a single row of TP-GTDH synced to that amount (the server re-checks on save).
+const DAICHU_ORDER_VALUE_ITEM = "TP-GTDH";
+
+function daichu_toggle_items(frm) {
+	frm.toggle_display(["sec_warehouse", "items_section"], !frm.doc.custom_ban_theo_gia_tri);
+}
+
+// The currency already shows in the placeholder ("Số tiền (VND), chưa VAT"), so undo the "(VND)" suffix
+// that change_form_labels adds to every Currency field with options "currency".
+function daichu_keep_order_value_label(frm) {
+	const cs = frm.cscript;
+	if (!cs || !cs.change_form_labels || cs.__daichu_order_value_label) return;
+	const label = frappe.meta.get_docfield("Sales Order", "custom_gia_tri_don_hang")?.label;
+	if (!label) return;
+	const change_form_labels = cs.change_form_labels;
+	cs.change_form_labels = function (...args) {
+		const result = change_form_labels.apply(this, args);
+		frm.set_df_property("custom_gia_tri_don_hang", "label", label.replace(/\s*\([^)]*\)$/, ""));
+		return result;
+	};
+	cs.__daichu_order_value_label = true;
+}
+
+// Show the order value like the system's read-only currency display ("222.222,00 ₫"): format the input
+// with format_currency and strip the symbol again when parsing what the user typed.
+function daichu_order_value_symbol(frm) {
+	const field = frm.get_field("custom_gia_tri_don_hang");
+	if (!field || !field.$input) return;
+	if (!field.__daichu_currency_input) {
+		const format_for_input = field.format_for_input;
+		const parse = field.parse;
+		field.format_for_input = function (value) {
+			if (format_for_input.call(this, value) === "") return "";
+			return format_currency(value, this.get_doc()?.currency, this.get_precision());
+		};
+		field.parse = function (value) {
+			if (typeof value === "string") value = value.replace(/[^\d.,+\-*/() ]/g, "").trim();
+			return parse.call(this, value);
+		};
+		// Frappe bolds every required input (set_bold: bold || reqd); keep this one at normal weight
+		field.set_bold = function () {
+			this.$input && this.$input.removeClass("bold");
+			this.disp_area && $(this.disp_area).removeClass("bold");
+		};
+		field.__daichu_currency_input = true;
+	}
+	field.set_bold();
+	field.set_formatted_input(frm.doc.custom_gia_tri_don_hang);
+}
+
+function daichu_is_order_value_row(frm) {
+	const items = frm.doc.items || [];
+	return items.length === 1 && items[0].item_code === DAICHU_ORDER_VALUE_ITEM;
+}
+
+function daichu_has_real_items(frm) {
+	return (frm.doc.items || []).some((d) => d.item_code) && !daichu_is_order_value_row(frm);
+}
+
+async function daichu_sync_order_value(frm) {
+	if (frm.doc.docstatus !== 0 || !frm.doc.custom_ban_theo_gia_tri) return;
+	const value = flt(frm.doc.custom_gia_tri_don_hang);
+	let row = daichu_is_order_value_row(frm) ? frm.doc.items[0] : null;
+	if (!row) {
+		frm.clear_table("items");
+		row = frm.add_child("items", { delivery_date: frm.doc.delivery_date });
+		await frappe.model.set_value(row.doctype, row.name, "item_code", DAICHU_ORDER_VALUE_ITEM);
+		await frappe.after_ajax(); // item details fetch would otherwise reset the rate below
+	}
+	if (row.qty === 1 && row.rate === value && row.price_list_rate === value) return;
+	await frappe.model.set_value(row.doctype, row.name, { qty: 1, price_list_rate: value, rate: value });
+}
+
+frappe.ui.form.on("Sales Order", {
+	setup(frm) {
+		daichu_keep_order_value_label(frm);
+	},
+	onload(frm) {
+		// the check defaults to on; orders mapped from a Quotation etc. arrive with real items
+		if (frm.is_new() && frm.doc.custom_ban_theo_gia_tri && daichu_has_real_items(frm)) {
+			frm.set_value("custom_ban_theo_gia_tri", 0);
+		}
+	},
+	refresh(frm) {
+		daichu_toggle_items(frm);
+		daichu_order_value_symbol(frm);
+	},
+	currency(frm) {
+		daichu_order_value_symbol(frm);
+	},
+	custom_ban_theo_gia_tri(frm) {
+		daichu_toggle_items(frm);
+		setTimeout(() => daichu_order_value_symbol(frm)); // the input exists once depends_on shows it
+		if (frm.doc.custom_ban_theo_gia_tri) {
+			if (!daichu_has_real_items(frm)) return daichu_sync_order_value(frm);
+			frappe.confirm(
+				__("Selling by order value replaces the current item rows with a single amount. Continue?"),
+				() => daichu_sync_order_value(frm),
+				() => frm.set_value("custom_ban_theo_gia_tri", 0)
+			);
+		} else if (daichu_is_order_value_row(frm)) {
+			frm.clear_table("items");
+			frm.refresh_field("items");
+			frm.trigger("calculate_taxes_and_totals");
+		}
+	},
+	custom_gia_tri_don_hang(frm) {
+		return daichu_sync_order_value(frm);
+	},
+	validate(frm) {
+		return daichu_sync_order_value(frm);
+	},
+});
