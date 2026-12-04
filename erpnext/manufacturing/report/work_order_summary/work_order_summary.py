@@ -189,7 +189,7 @@ def prepare_chart_data(data, filters):
 def get_columns(filters):
 	columns = [
 		{
-			"label": _("Id"),
+			"label": _("Work Order"),
 			"fieldname": "name",
 			"fieldtype": "Link",
 			"options": "Work Order",
@@ -256,7 +256,7 @@ def get_columns(filters):
 					"fieldtype": "Date",
 					"width": 100,
 				},
-				{"label": _("Age"), "fieldname": "age", "fieldtype": "Float", "width": 110},
+				{"label": _("Age", context="Work Order Summary"), "fieldname": "age", "fieldtype": "Float", "width": 110},
 			]
 		)
 

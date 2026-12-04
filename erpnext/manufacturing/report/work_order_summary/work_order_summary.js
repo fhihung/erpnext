@@ -1,6 +1,8 @@
 // Copyright (c) 2016, Frappe Technologies Pvt. Ltd. and contributors
 // For license information, please see license.txt
 
+const translated_options = (values) => values.map((value) => ({ value, label: __(value) }));
+
 frappe.query_reports["Work Order Summary"] = {
 	filters: [
 		{
@@ -15,7 +17,7 @@ frappe.query_reports["Work Order Summary"] = {
 			label: __("Based On"),
 			fieldname: "based_on",
 			fieldtype: "Select",
-			options: "Creation Date\nPlanned Date\nActual Date",
+			options: translated_options(["Creation Date", "Planned Date", "Actual Date"]),
 			default: "Creation Date",
 		},
 		{
@@ -36,7 +38,10 @@ frappe.query_reports["Work Order Summary"] = {
 			label: __("Status"),
 			fieldname: "status",
 			fieldtype: "Select",
-			options: ["", "Not Started", "In Process", "Completed", "Stopped", "Closed"],
+			options: [
+				{ value: "", label: "" },
+				...translated_options(["Not Started", "In Process", "Completed", "Stopped", "Closed"]),
+			],
 		},
 		{
 			label: __("Sales Orders"),
@@ -57,7 +62,7 @@ frappe.query_reports["Work Order Summary"] = {
 			},
 		},
 		{
-			label: __("Age"),
+			label: __("Age", null, "Work Order Summary"),
 			fieldname: "age",
 			fieldtype: "Int",
 			default: "0",
@@ -66,8 +71,19 @@ frappe.query_reports["Work Order Summary"] = {
 			label: __("Charts Based On"),
 			fieldname: "charts_based_on",
 			fieldtype: "Select",
-			options: ["Status", "Age", "Quantity"],
+			options: [
+				{ value: "Status", label: __("Status") },
+				{ value: "Age", label: __("Age", null, "Work Order Summary") },
+				{ value: "Quantity", label: __("Quantity") },
+			],
 			default: "Status",
 		},
 	],
+
+	formatter: function (value, row, column, data, default_formatter) {
+		if (column.fieldname === "status" && value) {
+			value = __(value);
+		}
+		return default_formatter(value, row, column, data);
+	},
 };
