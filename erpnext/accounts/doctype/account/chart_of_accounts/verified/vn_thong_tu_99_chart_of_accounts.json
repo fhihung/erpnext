@@ -1,0 +1,751 @@
+{
+	"country_code": "vn",
+	"name": "Vietnam - Thông tư 99/2025",
+	"tree": {
+		"TÀI SẢN": {
+			"root_type": "Asset",
+			"account_number": "1",
+			"Tiền mặt": {
+				"account_number": "111",
+				"account_type": "Cash",
+				"account_category": "Cash and Cash Equivalents"
+			},
+			"Tiền gửi không kỳ hạn": {
+				"account_number": "112",
+				"account_type": "Bank",
+				"account_category": "Cash and Cash Equivalents"
+			},
+			"Tiền đang chuyển": {
+				"account_number": "113",
+				"account_type": "Cash",
+				"account_category": "Cash and Cash Equivalents"
+			},
+			"Chứng khoán kinh doanh": {
+				"account_number": "121",
+				"account_category": "Short-term Investments"
+			},
+			"Đầu tư nắm giữ đến ngày đáo hạn": {
+				"account_number": "128",
+				"account_category": "Short-term Investments",
+				"Tiền gửi có kỳ hạn": {
+					"account_number": "1281",
+					"account_category": "Short-term Investments"
+				},
+				"Trái phiếu": {
+					"account_number": "1282",
+					"account_category": "Short-term Investments"
+				},
+				"Cho vay": {
+					"account_number": "1283",
+					"account_category": "Other Receivables"
+				},
+				"Các khoản đầu tư khác nắm giữ đến ngày đáo hạn": {
+					"account_number": "1288",
+					"account_category": "Short-term Investments"
+				}
+			},
+			"Phải thu của khách hàng": {
+				"account_number": "131",
+				"account_type": "Receivable",
+				"account_category": "Trade Receivables"
+			},
+			"Thuế GTGT được khấu trừ": {
+				"account_number": "133",
+				"account_category": "Other Current Assets",
+				"Thuế GTGT được khấu trừ của hàng hóa, dịch vụ": {
+					"account_number": "1331",
+					"account_type": "Tax",
+					"account_category": "Other Current Assets",
+					"tax_rate": 10.0
+				},
+				"Thuế GTGT được khấu trừ của TSCĐ": {
+					"account_number": "1332",
+					"account_type": "Tax",
+					"account_category": "Other Current Assets",
+					"tax_rate": 10.0
+				}
+			},
+			"Phải thu nội bộ": {
+				"account_number": "136",
+				"account_category": "Other Receivables",
+				"Vốn kinh doanh ở đơn vị trực thuộc": {
+					"account_number": "1361"
+				},
+				"Phải thu nội bộ về chênh lệch tỷ giá": {
+					"account_number": "1362"
+				},
+				"Phải thu nội bộ về chi phí đi vay đủ điều kiện được vốn hoá": {
+					"account_number": "1363"
+				},
+				"Phải thu nội bộ khác": {
+					"account_number": "1368"
+				}
+			},
+			"Phải thu khác": {
+				"account_number": "138",
+				"account_category": "Other Receivables",
+				"Tài sản thiếu chờ xử lý": {
+					"account_number": "1381"
+				},
+				"Thuế TTĐB của hàng nhập khẩu": {
+					"account_number": "1383",
+					"account_type": "Tax"
+				},
+				"Phải thu khác (chi tiết)": {
+					"account_number": "1388",
+					"account_category": "Other Receivables"
+				}
+			},
+			"Tạm ứng": {
+				"account_number": "141",
+				"account_type": "Payable",
+				"account_category": "Other Receivables"
+			},
+			"Hàng mua đang đi đường": {
+				"account_number": "151",
+				"account_type": "Stock",
+				"account_category": "Stock Assets"
+			},
+			"Nguyên liệu, vật liệu": {
+				"account_number": "152",
+				"account_type": "Stock",
+				"account_category": "Stock Assets"
+			},
+			"Công cụ, dụng cụ": {
+				"account_number": "153",
+				"account_type": "Stock",
+				"account_category": "Stock Assets"
+			},
+			"Chi phí sản xuất, kinh doanh dở dang": {
+				"account_number": "154",
+				"account_category": "Stock Assets"
+			},
+			"Sản phẩm": {
+				"account_number": "155",
+				"account_type": "Stock",
+				"account_category": "Stock Assets"
+			},
+			"Hàng hóa": {
+				"account_number": "156",
+				"account_type": "Stock",
+				"account_category": "Stock Assets"
+			},
+			"Hàng gửi đi bán": {
+				"account_number": "157",
+				"account_type": "Stock",
+				"account_category": "Stock Assets"
+			},
+			"Nguyên liệu, vật tư tại kho bảo thuế": {
+				"account_number": "158",
+				"account_type": "Stock",
+				"account_category": "Stock Assets"
+			},
+			"Giao dịch mua, bán lại trái phiếu chính phủ": {
+				"account_number": "171",
+				"account_category": "Short-term Investments"
+			},
+			"Tài sản cố định hữu hình": {
+				"account_number": "211",
+				"account_type": "Fixed Asset",
+				"account_category": "Tangible Assets"
+			},
+			"Tài sản cố định thuê tài chính": {
+				"account_number": "212",
+				"account_type": "Fixed Asset",
+				"account_category": "Tangible Assets"
+			},
+			"Tài sản cố định vô hình": {
+				"account_number": "213",
+				"account_type": "Fixed Asset",
+				"account_category": "Intangible Assets"
+			},
+			"Hao mòn tài sản cố định": {
+				"account_number": "214",
+				"account_type": "Accumulated Depreciation",
+				"account_category": "Tangible Assets",
+				"Hao mòn TSCĐ hữu hình": {
+					"account_number": "2141",
+					"account_type": "Accumulated Depreciation",
+					"account_category": "Tangible Assets"
+				},
+				"Hao mòn TSCĐ thuê tài chính": {
+					"account_number": "2142",
+					"account_type": "Accumulated Depreciation",
+					"account_category": "Tangible Assets"
+				},
+				"Hao mòn TSCĐ vô hình": {
+					"account_number": "2143",
+					"account_type": "Accumulated Depreciation",
+					"account_category": "Intangible Assets"
+				},
+				"Hao mòn BĐSĐT": {
+					"account_number": "2147",
+					"account_type": "Accumulated Depreciation",
+					"account_category": "Tangible Assets"
+				}
+			},
+			"Tài sản sinh học": {
+				"account_number": "215",
+				"account_category": "Tangible Assets",
+				"Súc vật nuôi cho sản phẩm định kỳ": {
+					"account_number": "2151",
+					"Súc vật nuôi cho sản phẩm định kỳ chưa đạt đến giai đoạn trưởng thành": {
+						"account_number": "21511"
+					},
+					"Súc vật nuôi cho sản phẩm định kỳ đạt đến giai đoạn trưởng thành": {
+						"account_number": "21512"
+					}
+				},
+				"Súc vật nuôi lấy sản phẩm một lần": {
+					"account_number": "2152"
+				},
+				"Cây trồng theo mùa vụ hoặc lấy sản phẩm một lần": {
+					"account_number": "2153"
+				}
+			},
+			"Bất động sản đầu tư": {
+				"account_number": "217",
+				"account_type": "Fixed Asset",
+				"account_category": "Tangible Assets"
+			},
+			"Đầu tư vào công ty con": {
+				"account_number": "221",
+				"account_category": "Long-term Investments"
+			},
+			"Đầu tư vào công ty liên doanh, liên kết": {
+				"account_number": "222",
+				"account_category": "Long-term Investments"
+			},
+			"Đầu tư khác": {
+				"account_number": "228",
+				"account_category": "Long-term Investments",
+				"Đầu tư góp vốn vào đơn vị khác": {
+					"account_number": "2281"
+				},
+				"Đầu tư khác (chi tiết)": {
+					"account_number": "2288"
+				}
+			},
+			"Dự phòng tổn thất tài sản": {
+				"account_number": "229",
+				"account_category": "Other Non-current Assets",
+				"Dự phòng giảm giá chứng khoán kinh doanh": {
+					"account_number": "2291"
+				},
+				"Dự phòng tổn thất đầu tư vào đơn vị khác": {
+					"account_number": "2292"
+				},
+				"Dự phòng phải thu khó đòi": {
+					"account_number": "2293"
+				},
+				"Dự phòng giảm giá hàng tồn kho": {
+					"account_number": "2294"
+				},
+				"Dự phòng tổn thất tài sản sinh học": {
+					"account_number": "2295"
+				}
+			},
+			"Xây dựng cơ bản dở dang": {
+				"account_number": "241",
+				"account_type": "Capital Work in Progress",
+				"account_category": "Tangible Assets",
+				"Mua sắm TSCĐ": {
+					"account_number": "2411",
+					"account_type": "Capital Work in Progress"
+				},
+				"Xây dựng cơ bản": {
+					"account_number": "2412",
+					"account_type": "Capital Work in Progress"
+				},
+				"Sửa chữa, bảo dưỡng định kỳ TSCĐ": {
+					"account_number": "2413"
+				},
+				"Nâng cấp, cải tạo TSCĐ": {
+					"account_number": "2414"
+				}
+			},
+			"Chi phí chờ phân bổ": {
+				"account_number": "242",
+				"account_category": "Other Current Assets"
+			},
+			"Tài sản thuế thu nhập hoãn lại": {
+				"account_number": "243",
+				"account_category": "Other Non-current Assets"
+			},
+			"Ký quỹ, ký cược": {
+				"account_number": "244",
+				"account_category": "Other Current Assets"
+			},
+			"Tài khoản hệ thống (Assets)": {
+				"account_number": "190",
+				"Temporary Opening": {
+					"account_number": "1901",
+					"account_type": "Temporary"
+				}
+			}
+		},
+		"NỢ PHẢI TRẢ": {
+			"root_type": "Liability",
+			"account_number": "3",
+			"Phải trả cho người bán": {
+				"account_number": "331",
+				"account_type": "Payable",
+				"account_category": "Trade Payables"
+			},
+			"Phải trả cổ tức, lợi nhuận": {
+				"account_number": "332",
+				"account_category": "Other Current Liabilities"
+			},
+			"Thuế và các khoản phải nộp Nhà nước": {
+				"account_number": "333",
+				"account_category": "Other Current Liabilities",
+				"Thuế giá trị gia tăng phải nộp": {
+					"account_number": "3331",
+					"Thuế GTGT đầu ra": {
+						"account_number": "33311",
+						"account_type": "Tax",
+						"tax_rate": 10.0
+					},
+					"Thuế GTGT hàng nhập khẩu": {
+						"account_number": "33312",
+						"account_type": "Tax",
+						"tax_rate": 10.0
+					}
+				},
+				"Thuế tiêu thụ đặc biệt": {
+					"account_number": "3332",
+					"account_type": "Tax"
+				},
+				"Thuế xuất, nhập khẩu": {
+					"account_number": "3333",
+					"account_type": "Tax"
+				},
+				"Thuế thu nhập doanh nghiệp": {
+					"account_number": "3334",
+					"account_type": "Tax"
+				},
+				"Thuế thu nhập cá nhân": {
+					"account_number": "3335",
+					"account_type": "Tax"
+				},
+				"Thuế tài nguyên": {
+					"account_number": "3336",
+					"account_type": "Tax"
+				},
+				"Thuế nhà đất, tiền thuê đất": {
+					"account_number": "3337",
+					"account_type": "Tax"
+				},
+				"Thuế bảo vệ môi trường và các loại thuế khác": {
+					"account_number": "3338",
+					"Thuế bảo vệ môi trường": {
+						"account_number": "33381",
+						"account_type": "Tax"
+					},
+					"Các loại thuế khác": {
+						"account_number": "33382",
+						"account_type": "Tax"
+					}
+				},
+				"Phí, lệ phí và các khoản phải nộp khác": {
+					"account_number": "3339"
+				}
+			},
+			"Phải trả người lao động": {
+				"account_number": "334",
+				"account_category": "Other Current Liabilities"
+			},
+			"Chi phí phải trả": {
+				"account_number": "335",
+				"account_category": "Other Current Liabilities"
+			},
+			"Phải trả nội bộ": {
+				"account_number": "336",
+				"account_category": "Other Current Liabilities",
+				"Phải trả nội bộ về vốn kinh doanh": {
+					"account_number": "3361"
+				},
+				"Phải trả nội bộ về chênh lệch tỷ giá": {
+					"account_number": "3362"
+				},
+				"Phải trả nội bộ về chi phí đi vay đủ điều kiện được vốn hóa": {
+					"account_number": "3363"
+				},
+				"Phải trả nội bộ khác": {
+					"account_number": "3368"
+				}
+			},
+			"Thanh toán theo tiến độ hợp đồng xây dựng": {
+				"account_number": "337"
+			},
+			"Phải trả, phải nộp khác": {
+				"account_number": "338",
+				"account_category": "Other Current Liabilities",
+				"Tài sản thừa chờ giải quyết": {
+					"account_number": "3381"
+				},
+				"Kinh phí công đoàn": {
+					"account_number": "3382"
+				},
+				"Bảo hiểm xã hội": {
+					"account_number": "3383"
+				},
+				"Bảo hiểm y tế": {
+					"account_number": "3384"
+				},
+				"Bảo hiểm thất nghiệp": {
+					"account_number": "3386"
+				},
+				"Doanh thu chờ phân bổ": {
+					"account_number": "3387"
+				},
+				"Phải trả, phải nộp khác (chi tiết)": {
+					"account_number": "3388"
+				}
+			},
+			"Vay và nợ thuê tài chính": {
+				"account_number": "341",
+				"account_category": "Long-term Borrowings",
+				"Các khoản đi vay": {
+					"account_number": "3411"
+				},
+				"Nợ thuê tài chính": {
+					"account_number": "3412"
+				}
+			},
+			"Trái phiếu phát hành": {
+				"account_number": "343",
+				"account_category": "Long-term Borrowings",
+				"Trái phiếu thường": {
+					"account_number": "3431"
+				},
+				"Trái phiếu chuyển đổi": {
+					"account_number": "3432"
+				}
+			},
+			"Nhận ký quỹ, ký cược": {
+				"account_number": "344",
+				"account_category": "Other Current Liabilities"
+			},
+			"Thuế thu nhập hoãn lại phải trả": {
+				"account_number": "347",
+				"account_category": "Other Non-current Liabilities"
+			},
+			"Dự phòng phải trả": {
+				"account_number": "352",
+				"account_category": "Other Non-current Liabilities",
+				"Dự phòng bảo hành sản phẩm, hàng hóa": {
+					"account_number": "3521"
+				},
+				"Dự phòng bảo hành công trình xây dựng": {
+					"account_number": "3522"
+				},
+				"Dự phòng tái cơ cấu doanh nghiệp": {
+					"account_number": "3523"
+				},
+				"Dự phòng phải trả khác": {
+					"account_number": "3525"
+				}
+			},
+			"Quỹ khen thưởng, phúc lợi": {
+				"account_number": "353",
+				"Quỹ khen thưởng": {
+					"account_number": "3531"
+				},
+				"Quỹ phúc lợi": {
+					"account_number": "3532"
+				},
+				"Quỹ phúc lợi đã hình thành TSCĐ": {
+					"account_number": "3533"
+				},
+				"Quỹ thưởng ban quản lý điều hành công ty": {
+					"account_number": "3534"
+				}
+			},
+			"Quỹ phát triển khoa học và công nghệ": {
+				"account_number": "356",
+				"Quỹ phát triển khoa học và công nghệ (chi tiết)": {
+					"account_number": "3561"
+				},
+				"Quỹ phát triển khoa học và công nghệ đã hình thành tài sản": {
+					"account_number": "3562"
+				}
+			},
+			"Quỹ bình ổn giá": {
+				"account_number": "357"
+			},
+			"Tài khoản hệ thống (Liabilities)": {
+				"account_number": "390",
+				"Stock Received But Not Billed": {
+					"account_number": "3901",
+					"account_type": "Stock Received But Not Billed"
+				},
+				"Asset Received But Not Billed": {
+					"account_number": "3902",
+					"account_type": "Asset Received But Not Billed"
+				}
+			}
+		},
+		"VỐN CHỦ SỞ HỮU": {
+			"root_type": "Equity",
+			"account_number": "4",
+			"Vốn đầu tư của chủ sở hữu": {
+				"account_number": "411",
+				"account_category": "Share Capital",
+				"Vốn góp của chủ sở hữu": {
+					"account_number": "4111",
+					"Cổ phiếu phổ thông có quyền biểu quyết": {
+						"account_number": "41111"
+					},
+					"Cổ phiếu ưu đãi": {
+						"account_number": "41112"
+					}
+				},
+				"Thặng dư vốn": {
+					"account_number": "4112"
+				},
+				"Quyền chọn chuyển đổi trái phiếu": {
+					"account_number": "4113"
+				},
+				"Vốn khác": {
+					"account_number": "4118"
+				}
+			},
+			"Chênh lệch đánh giá lại tài sản": {
+				"account_number": "412",
+				"account_category": "Share Capital"
+			},
+			"Chênh lệch tỷ giá hối đoái": {
+				"account_number": "413",
+				"account_category": "Share Capital"
+			},
+			"Quỹ đầu tư phát triển": {
+				"account_number": "414",
+				"account_category": "Share Capital"
+			},
+			"Các quỹ khác thuộc vốn chủ sở hữu": {
+				"account_number": "418",
+				"account_category": "Share Capital"
+			},
+			"Cổ phiếu mua lại của chính mình": {
+				"account_number": "419",
+				"account_category": "Share Capital"
+			},
+			"Lợi nhuận sau thuế chưa phân phối": {
+				"account_number": "421",
+				"account_category": "Reserves and Surplus",
+				"Lợi nhuận sau thuế chưa phân phối lũy kế đến cuối năm trước": {
+					"account_number": "4211",
+					"account_category": "Reserves and Surplus"
+				},
+				"Lợi nhuận sau thuế chưa phân phối năm nay": {
+					"account_number": "4212",
+					"account_category": "Reserves and Surplus"
+				}
+			}
+		},
+		"DOANH THU": {
+			"root_type": "Income",
+			"account_number": "5",
+			"Doanh thu bán hàng và cung cấp dịch vụ": {
+				"account_number": "511",
+				"account_type": "Income Account",
+				"account_category": "Revenue from Operations"
+			},
+			"Doanh thu hoạt động tài chính": {
+				"account_number": "515",
+				"account_type": "Income Account",
+				"account_category": "Other Operating Income"
+			},
+			"Các khoản giảm trừ doanh thu": {
+				"account_number": "521",
+				"account_type": "Income Account",
+				"account_category": "Revenue from Operations"
+			},
+			"Thu nhập khác": {
+				"account_number": "711",
+				"account_type": "Income Account",
+				"account_category": "Other Operating Income"
+			},
+			"Exchange Gain/Loss": {
+				"account_number": "5151",
+				"account_type": "Income Account"
+			},
+			"Gain/Loss on Asset Disposal": {
+				"account_number": "7111",
+				"account_type": "Income Account"
+			}
+		},
+		"CHI PHÍ": {
+			"root_type": "Expense",
+			"account_number": "6",
+			"Chi phí nguyên liệu, vật liệu trực tiếp": {
+				"account_number": "621",
+				"account_category": "Cost of Goods Sold"
+			},
+			"Chi phí nhân công trực tiếp": {
+				"account_number": "622",
+				"account_category": "Cost of Goods Sold"
+			},
+			"Chi phí sử dụng máy thi công": {
+				"account_number": "623",
+				"account_category": "Cost of Goods Sold",
+				"Chi phí nhân công": {
+					"account_number": "6231"
+				},
+				"Chi phí vật liệu": {
+					"account_number": "6232"
+				},
+				"Chi phí dụng cụ sản xuất": {
+					"account_number": "6233"
+				},
+				"Chi phí khấu hao máy thi công": {
+					"account_number": "6234",
+					"account_type": "Depreciation"
+				},
+				"Chi phí dịch vụ mua ngoài": {
+					"account_number": "6237"
+				},
+				"Chi phí bằng tiền khác": {
+					"account_number": "6238"
+				}
+			},
+			"Chi phí sản xuất chung": {
+				"account_number": "627",
+				"account_category": "Cost of Goods Sold",
+				"Chi phí nhân viên phân xưởng": {
+					"account_number": "6271"
+				},
+				"Chi phí vật liệu": {
+					"account_number": "6272"
+				},
+				"Chi phí dụng cụ sản xuất": {
+					"account_number": "6273"
+				},
+				"Chi phí khấu hao TSCĐ": {
+					"account_number": "6274",
+					"account_type": "Depreciation"
+				},
+				"Thuế, phí, lệ phí": {
+					"account_number": "6275"
+				},
+				"Chi phí dịch vụ mua ngoài": {
+					"account_number": "6277"
+				},
+				"Chi phí bằng tiền khác": {
+					"account_number": "6278"
+				}
+			},
+			"Giá vốn hàng bán": {
+				"account_number": "632",
+				"account_type": "Cost of Goods Sold",
+				"account_category": "Cost of Goods Sold"
+			},
+			"Chi phí tài chính": {
+				"account_number": "635",
+				"account_category": "Finance Costs"
+			},
+			"Chi phí bán hàng": {
+				"account_number": "641",
+				"account_category": "Operating Expenses",
+				"Chi phí nhân viên": {
+					"account_number": "6411"
+				},
+				"Chi phí vật liệu, bao bì": {
+					"account_number": "6412"
+				},
+				"Chi phí dụng cụ, đồ dùng": {
+					"account_number": "6413"
+				},
+				"Chi phí khấu hao TSCĐ": {
+					"account_number": "6414",
+					"account_type": "Depreciation"
+				},
+				"Thuế, phí, lệ phí": {
+					"account_number": "6415"
+				},
+				"Chi phí dịch vụ mua ngoài": {
+					"account_number": "6417"
+				},
+				"Chi phí bằng tiền khác": {
+					"account_number": "6418"
+				}
+			},
+			"Chi phí quản lý doanh nghiệp": {
+				"account_number": "642",
+				"account_category": "Operating Expenses",
+				"Chi phí nhân viên quản lý": {
+					"account_number": "6421"
+				},
+				"Chi phí vật liệu quản lý": {
+					"account_number": "6422"
+				},
+				"Chi phí đồ dùng văn phòng": {
+					"account_number": "6423"
+				},
+				"Chi phí khấu hao TSCĐ": {
+					"account_number": "6424",
+					"account_type": "Depreciation"
+				},
+				"Thuế, phí và lệ phí": {
+					"account_number": "6425"
+				},
+				"Chi phí dự phòng": {
+					"account_number": "6426"
+				},
+				"Chi phí dịch vụ mua ngoài": {
+					"account_number": "6427"
+				},
+				"Chi phí bằng tiền khác": {
+					"account_number": "6428"
+				}
+			},
+			"Chi phí khác": {
+				"account_number": "811",
+				"account_category": "Operating Expenses"
+			},
+			"Chi phí thuế thu nhập doanh nghiệp": {
+				"account_number": "821",
+				"account_category": "Tax Expense",
+				"Chi phí thuế TNDN hiện hành": {
+					"account_number": "8211",
+					"Chi phí thuế thu nhập doanh nghiệp hiện hành theo quy định của Luật thuế thu nhập doanh nghiệp": {
+						"account_number": "82111"
+					},
+					"Chi phí thuế thu nhập doanh nghiệp bổ sung theo quy định về thuế tối thiểu toàn cầu": {
+						"account_number": "82112"
+					}
+				},
+				"Chi phí thuế TNDN hoãn lại": {
+					"account_number": "8212"
+				}
+			},
+			"Xác định kết quả kinh doanh": {
+				"account_number": "911",
+				"is_group": 1
+			},
+			"Tài khoản hệ thống (Expenses)": {
+				"account_number": "690",
+				"Expenses Included In Valuation": {
+					"account_number": "6901",
+					"account_type": "Expenses Included In Valuation"
+				},
+				"Expenses Included In Asset Valuation": {
+					"account_number": "6902",
+					"account_type": "Expenses Included In Asset Valuation"
+				},
+				"Stock Adjustment": {
+					"account_number": "6903",
+					"account_type": "Stock Adjustment"
+				},
+				"Round Off": {
+					"account_number": "6904",
+					"account_type": "Round Off"
+				},
+				"Write Off": {
+					"account_number": "6905"
+				}
+			}
+		}
+	}
+}
