@@ -11,6 +11,7 @@
  "field_order": [
   "subject",
   "project",
+  "department",
   "issue",
   "type",
   "color",
@@ -55,7 +56,6 @@
   "review_date",
   "closing_date",
   "column_break_22",
-  "department",
   "lft",
   "rgt",
   "old_parent",
@@ -336,6 +336,7 @@
   {
    "fieldname": "department",
    "fieldtype": "Link",
+   "in_standard_filter": 1,
    "label": "Department",
    "options": "Department"
   },
@@ -432,7 +433,7 @@
  "is_tree": 1,
  "links": [],
  "max_attachments": 5,
- "modified": "2026-09-16 11:42:07.000000",
+ "modified": "2026-11-18 16:45:00.000000",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Task",

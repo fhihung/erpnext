@@ -25,9 +25,8 @@ class Project(Document):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from frappe.types import DF
-
 		from erpnext.projects.doctype.project_user.project_user import ProjectUser
+		from frappe.types import DF
 
 		actual_end_date: DF.Date | None
 		actual_start_date: DF.Date | None
@@ -204,9 +203,24 @@ class Project(Document):
 
 	def after_insert(self):
 		self.copy_from_template()  # nosemgrep
+		self.update_sales_order_project()
+		self.control_access_for_project_users()
+
+	def on_update(self):
+		if self.has_value_changed("sales_order"):
+			self.update_sales_order_project(clear_previous=True)
+
+	def update_sales_order_project(self, clear_previous=False):
+		"""Keep Sales Order.project in sync with Project.sales_order."""
+		if clear_previous:
+			previous = self.get_doc_before_save()
+			old_sales_order = previous.sales_order if previous else None
+			if old_sales_order and old_sales_order != self.sales_order:
+				if frappe.db.get_value("Sales Order", old_sales_order, "project") == self.name:
+					frappe.db.set_value("Sales Order", old_sales_order, "project", "")
+
 		if self.sales_order:
 			frappe.db.set_value("Sales Order", self.sales_order, "project", self.name)
-		self.control_access_for_project_users()
 
 	def on_trash(self):
 		frappe.db.set_value("Sales Order", {"project": self.name}, "project", "")

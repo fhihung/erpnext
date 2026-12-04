@@ -1,5 +1,5 @@
 {
- "columns": "[{\"fieldname\": \"project_name\", \"label\": \"Project Name\"}, {\"fieldname\": \"customer\", \"label\": \"Customer\"}, {\"fieldname\": \"percent_complete\", \"label\": \"% Completed\"}, {\"fieldname\": \"expected_end_date\", \"label\": \"Expected End Date\"}, {\"fieldname\": \"name\", \"label\": \"ID\"}]",
+ "columns": "[{\"fieldname\": \"project_name\", \"label\": \"Project Name\"}, {\"fieldname\": \"lo\", \"label\": \"Lô\"}, {\"fieldname\": \"customer\", \"label\": \"Customer\"}, {\"fieldname\": \"percent_complete\", \"label\": \"% Completed\"}, {\"fieldname\": \"expected_end_date\", \"label\": \"Expected End Date\"}, {\"fieldname\": \"name\", \"label\": \"ID\"}]",
  "creation": "2026-09-30 21:12:56.934734",
  "docstatus": 0,
  "doctype": "List Filter",
@@ -9,7 +9,7 @@
  "idx": 0,
  "is_standard": 1,
  "layout_order": 2,
- "modified": "2026-09-30 21:12:56.934734",
+ "modified": "2026-11-18 15:40:00.000000",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Project-Due This Month",

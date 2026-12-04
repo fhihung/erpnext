@@ -12,6 +12,7 @@
  "field_order": [
   "naming_series",
   "project_name",
+  "lo",
   "status",
   "project_type",
   "percent_complete_method",
@@ -79,6 +80,16 @@
    "oldfieldtype": "Data",
    "reqd": 1,
    "unique": 1
+  },
+  {
+   "description": "M\u00e3 l\u00f4 / LSX s\u1ea3n xu\u1ea5t (v\u00ed d\u1ee5: L\u00f4 45-2026)",
+   "fieldname": "lo",
+   "fieldtype": "Data",
+   "in_global_search": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "L\u00f4",
+   "reqd": 1
   },
   {
    "default": "Open",
@@ -493,7 +504,7 @@
  "index_web_pages_for_search": 1,
  "links": [],
  "max_attachments": 4,
- "modified": "2026-09-30 23:24:44.044604",
+ "modified": "2026-11-18 15:40:00.000000",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Project",

@@ -40,6 +40,14 @@ frappe.ui.form.on("Task", {
 				filters: filters,
 			};
 		});
+
+		// Filter by company so DAICHU custom depts (Phòng Kho Vật tư, …) appear;
+		// empty search otherwise fills with default English dept names first.
+		frm.set_query("department", function (doc) {
+			let filters = { disabled: 0 };
+			if (doc.company) filters.company = doc.company;
+			return { filters: filters };
+		});
 	},
 
 	is_group: function (frm) {

@@ -6,6 +6,9 @@ frappe.ui.form.on("Project", {
 			Timesheet: () => {
 				open_form(frm, "Timesheet", "Timesheet Detail", "time_logs");
 			},
+			"Material Request": () => {
+				open_form(frm, "Material Request", "Material Request Item", "items");
+			},
 			"Purchase Order": () => {
 				open_form(frm, "Purchase Order", "Purchase Order Item", "items");
 			},
@@ -15,7 +18,23 @@ frappe.ui.form.on("Project", {
 			"Purchase Invoice": () => {
 				open_form(frm, "Purchase Invoice", "Purchase Invoice Item", "items");
 			},
+			Contract: () => frm.events.make_contract(frm),
 		};
+	},
+
+	make_contract(frm) {
+		// DAICHU: Contract must link to a Project; fill both standard and custom fields.
+		const values = {
+			project: frm.doc.name,
+			custom_project: frm.doc.name,
+			lo: frm.doc.lo || "",
+			custom_lo: frm.doc.lo || "",
+			document_type: "Project",
+			document_name: frm.doc.name,
+			party_type: "Customer",
+		};
+		if (frm.doc.customer) values.party_name = frm.doc.customer;
+		frappe.new_doc("Contract", values);
 	},
 	onload: function (frm) {
 		const so = frm.get_docfield("sales_order");
@@ -94,6 +113,10 @@ frappe.ui.form.on("Project", {
 				},
 				__("Actions")
 			);
+
+			if (frappe.model.can_create("Contract")) {
+				frm.add_custom_button(__("Create Contract"), () => frm.events.make_contract(frm), __("Create"));
+			}
 
 			frm.trigger("set_project_status_button");
 
