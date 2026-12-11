@@ -533,9 +533,10 @@ frappe.ui.form.on("Material Request", {
 			freeze: true,
 			callback: function (r) {
 				const items = r.message || [];
-				const suppliers = new Set(items.map((item) => item.supplier || ""));
 
-				if (suppliers.size > 1) {
+				// DAICHU: always let the buyer pick the supplier (and substitute / qty) per item, also when no
+				// item has a default supplier yet; one Purchase Order is made per supplier
+				if (items.length) {
 					frm.events.select_suppliers_for_items(frm, items);
 					return;
 				}
